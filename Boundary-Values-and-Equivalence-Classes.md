@@ -32,7 +32,7 @@ are applicable; the parameters are fully covered by equivalence classes.
 Validity types: **V** – valid EC · **IB** – invalid EC from business view ·
 **IT** – invalid EC from technical view.
 
-| ID | Parameter | Equivalence class | Type | Example | Expected result |
+| ID | Parameter | Equivalence class | Type | Representative values | Expected result |
 |---|---|---|:---:|---|---|
 | C1 | category | not set, `q` set | V | `q=tee` | 200, search across all categories |
 | C1b | category | not set, `q` not set | IB | `minPrice=500` | 400 – category or search query required |

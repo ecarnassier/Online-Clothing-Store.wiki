@@ -39,4 +39,4 @@ The 3-way set reduces this to 210 test cases. Higher interaction strength provid
 Coverage grows progressively and reaches 100 % at test 210.
 
 ![3-way coverage graph](https://github.com/user-attachments/assets/836e4b1d-e526-4286-a35c-5a125f7afa28)
-📄 [combinations-3way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/27-combinations-3-way-coverage-comparison/analysis/combinations/combinations-3way.csv)
+📄 [combinations-3way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/27-combinations-3-way-coverage-comparison/analysis/combinations/3-way.csv)

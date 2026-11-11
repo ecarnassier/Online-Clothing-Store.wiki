@@ -77,4 +77,4 @@ The length of the test set is: **23**
 
 The length of the test set is: **47**
 
-[Process-Testing-Graph-A](https://github.com/user-attachments/assets/78a585fa-b07d-4541-9343-73d5bc06dbd1)  [Process-Testing-Graph-B](https://github.com/user-attachments/assets/63265e9c-3459-42c8-8500-ea55293a7cfc)
+[Process-Testing-Graph-A](https://github.com/user-attachments/assets/78a585fa-b07d-4541-9343-73d5bc06dbd1)  ·  [Process-Testing-Graph-B](https://github.com/user-attachments/assets/63265e9c-3459-42c8-8500-ea55293a7cfc)

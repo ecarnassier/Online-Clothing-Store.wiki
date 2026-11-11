@@ -61,3 +61,56 @@ One leaf category is selected as a representative of each set of attributes.
 | type-specific attribute | `TypeFilter` | `-`, `neckline`, `closure`, `rise`, `soleMaterial` |
 
 `-` = parameter not set.
+## 2. Common filters, search and pagination
+
+### Equivalence class types by input type & Boundary values
+Categorization of parameters `q`, `brand`, `color`, `sort`, `page`, and `pageSize`[cite: 119].
+
+| Parameter | Input type | Boundary values |
+|---|---|---|
+| `q` | interval [2, 50] chars | 1, 2, 3, 49, 50, 51 |
+| `brand` | discrete values | not applicable |
+| `color` | discrete palette + interval [1, 5] | count: 0, 1, 2, 4, 5, 6 |
+| `sort` | discrete values | not applicable |
+| `page` | interval $\ge 0$ | -1, 0, 1 |
+| `pageSize` | interval [1, 50] | 0, 1, 2, 49, 50, 51 |
+
+### Equivalence classes
+Validity types: **V** – valid EC · **IB** – invalid EC from business view · **IT** – invalid EC from technical view.
+
+| ID | Parameter | Equivalence class | Type | Representative values | Expected result |
+|---|---|---|:---:|---|---|
+| Q1 | `q` | valid length (2-50), alphanumeric | V | `q=basic` | 200, filtered products |
+| Q2 | `q` | valid length, diacritics/special chars | V | `q=t-shirt!` | 200, filtered products |
+| Q3 | `q` | length < 2 or > 50 | IB | `q=a` / `q=VeryLongSearchQuery...` (51 chars) | 400 – invalid query length |
+| Q4 | `q` | whitespace only | IT | `q=%20%20` | 400 – invalid query format |
+| B1 | `brand` | existing brand | V | `brand=Nordwear` | 200, filtered by brand |
+| B2 | `brand` | several existing brands | V | `brand=Nordwear,Adidas` | 200, products from specified brands |
+| B3 | `brand` | non-existent brand | IB | `brand=UnknownBrand` | 400 / 404 – brand not found |
+| COL1 | `color` | 1 to 5 allowed colors | V | `color=black,red` | 200, filtered by variant colors |
+| COL2 | `color` | > 5 colors | IB | `color=red,blue,green,black,white,yellow` | 400 – too many colors |
+| COL3 | `color` | duplicate colors | IB | `color=red,red` | 400 – duplicate values |
+| COL4 | `color` | unknown color | IT | `color=ultraviolet` | 400 – invalid color value |
+| SRT1 | `sort` | allowed value | V | `sort=price_asc` | 200, sorted products |
+| SRT2 | `sort` | equal prices stability check | V | `sort=price_desc` (db has equal prices) | 200, stable sorting order |
+| SRT3 | `sort` | unknown value | IT | `sort=popularity` | 400 – unknown sort attribute |
+| PAG1 | `page` | $\ge 0$ | V | `page=0` | 200, paginated results |
+| PAG2 | `page` | < 0 | IB | `page=-1` | 400 – invalid page number |
+| PAG3 | `page` | not a number | IT | `page=one` | 400 – type mismatch |
+| PAG4 | `pageSize` | between 1 and 50 | V | `pageSize=20` | 200, correct page size |
+| PAG5 | `pageSize` | 0 or > 50 | IB | `pageSize=0` / `pageSize=100` | 400 – size out of bounds |
+| PAG6 | `pageSize` | not a number | IT | `pageSize=large` | 400 – type mismatch |
+
+### Values relevant to test (input for combinations)
+Only valid classes are used for combinations; invalid classes are tested separately, one at a time.
+
+| API parameter | Abbreviation | Values relevant to test |
+|---|---|---|
+| `q` | `Search` | `-`, `basic`, `t-shirt!` |
+| `brand` | `Brand` | `-`, `Nordwear`, `Nordwear,Adidas` |
+| `color` | `Color` | `-`, `black`, `black,red` |
+| `sort` | `Sort` | `-`, `price_asc` |
+| `page` | `Page` | `0`, `1` |
+| `pageSize` | `PageSize` | `20`, `50` |
+
+`-` = parameter not set.

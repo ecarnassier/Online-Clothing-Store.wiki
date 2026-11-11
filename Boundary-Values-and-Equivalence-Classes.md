@@ -75,6 +75,15 @@ Categorization of parameters `q`, `brand`, `color`, `sort`, `page`, and `pageSiz
 | `page` | interval $\ge 0$ | -1, 0, 1 |
 | `pageSize` | interval [1, 50] | 0, 1, 2, 49, 50, 51 |
 
+### Rules (specification) for Common Filters
+- **F-R1** The search query (`q`) must be between 2 and 50 characters long.
+- **F-R1a** Search query sanitization: Leading and trailing whitespaces are trimmed. Queries consisting entirely of whitespace are invalid (length evaluates to 0). Special characters and diacritics must be processed safely without throwing server errors.
+- **F-R2** Requested `brand` names must exist in the database.
+- **F-R3** A maximum of 5 `color` values can be selected simultaneously.
+- **F-R4** Selected `color` values must belong to the predefined palette and must not contain duplicates.
+- **F-R5** The `sort` parameter must be one of the explicitly allowed sorting options.
+- **F-R6** Pagination rules: `page` must be $\ge 0$, and `size` must be strictly in the range [1, 50].
+
 ### Equivalence classes
 Validity types: **V** – valid EC · **IB** – invalid EC from business view · **IT** – invalid EC from technical view.
 

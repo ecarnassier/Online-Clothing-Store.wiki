@@ -61,10 +61,129 @@ One leaf category is selected as a representative of each set of attributes.
 | type-specific attribute | `TypeFilter` | `-`, `neckline`, `closure`, `rise`, `soleMaterial` |
 
 `-` = parameter not set.
-## 2. Common filters, search and pagination
 
-### Equivalence class types by input type & Boundary values
-Categorization of parameters `q`, `brand`, `color`, `sort`, `page`, and `pageSize`[cite: 119].
+## 2. Sizes, stock & price
+ 
+### Size sets
+Every leaf category belongs to exactly one size set.
+ 
+| Size set | Leaf categories | Allowed sizes |
+|---|---|---|
+| letter | `women-tshirts`, `men-tshirts`, `women-jackets`, `men-jackets`, `women-skirts` | `XS`, `S`, `M`, `L`, `XL`, `XXL` (case-insensitive) |
+| waist | `women-trousers`, `men-trousers`, `women-jeans`, `men-jeans` | whole numbers 24–40 (inches) |
+| shoeEU | `women-sneakers`, `men-sneakers` | whole numbers 35–47 (EU) |
+ 
+### Rules (specification)
+- **S-R1** `size` is allowed only together with `category`.
+- **S-R2** before validation, `size` is converted to upper case (`m` → `M`, `xl` → `XL`).
+  The converted value must be one of the allowed sizes of the selected category's size set.
+- **S-R3** only one `size` value can be selected.
+- **ST-R1** `inStock` accepts only `true` or `false`:
+  - `true` – only products that have at least one variant with `stock > 0`,
+  - `false` – only products that have no variant with `stock > 0` (sold out),
+  - not set – stock is not taken into account.
+- **ST-R2** if `size` is set, `inStock` is evaluated only on the variants of that size –
+  both conditions must hold for the **same variant**.
+- **P-R1** `minPrice` and `maxPrice` are whole numbers (CZK) in the range 0–50 000.
+- **P-R2** if both are set, `minPrice ≤ maxPrice` (`minPrice = maxPrice` is allowed).
+- **P-R3** both limits are inclusive: a product is returned if `minPrice ≤ price ≤ maxPrice`.
+### Equivalence class types by input type
+| Parameter | Input type | Boundary values |
+|---|---|---|
+| `size` (letter set) | discrete values (depends on `category`) | not applicable |
+| `size` (waist set) | interval [24, 40], whole numbers | 23, 24, 25, 39, 40, 41 |
+| `size` (shoeEU set) | interval [35, 47], whole numbers | 34, 35, 36, 46, 47, 48 |
+| `inStock` | discrete values (boolean) | not applicable |
+| `minPrice`, `maxPrice` | interval [0, 50 000], whole numbers | −1, 0, 1, 49 999, 50 000, 50 001 |
+| `minPrice` vs `maxPrice` | relation `minPrice ≤ maxPrice` | min = max − 1, min = max, min = max + 1 |
+ 
+### Equivalence classes
+Validity types: **V** – valid EC · **IB** – invalid EC from business view ·
+**IT** – invalid EC from technical view.
+ 
+| ID | Parameter | Equivalence class | Type | Representative values | Expected result |
+|---|---|---|:---:|---|---|
+| S1 | size | not set | V | `category=women-tshirts` | 200, no size filter |
+| S2 | size | letter size of the category | V | `women-tshirts` + `size=M` | 200, products with a variant in size M |
+| S2b | size | letter size of the category in lower or mixed case | V | `women-tshirts` + `size=m` / `size=Xl` | 200, same result as `size=M` / `size=XL` |
+| S3 | size | waist size in the range | V | `women-trousers` + `size=32` | 200, products with a variant in size 32 |
+| S4 | size | EU shoe size in the range | V | `men-sneakers` + `size=42` | 200, products with a variant in size 42 |
+| S5 | size | allowed size, no product has it | V | `women-tshirts` + `size=XXL` | 200, empty list |
+| S6 | size | size from another size set | IB | `women-tshirts` + `size=32` / `men-sneakers` + `size=M` | 400 – size not available for the category |
+| S7 | size | number outside the range of the size set | IB | `women-trousers` + `size=41` / `men-sneakers` + `size=34` | 400 – size not available for the category |
+| S8 | size | letter value not in the list | IB | `women-tshirts` + `size=XXXL` / `size=xxxl` | 400 – size not available for the category |
+| S9 | size | without category | IB | `q=tee` + `size=M` | 400 – category required for size |
+| S10 | size | several values | IT | `women-tshirts` + `size=M,L` | 400 – only one size allowed |
+| S11 | size | malformed value | IT | `women-trousers` + `size=32.5` / `size=%%%` / 300 characters | 400 – invalid size |
+| S12 | size | empty value | IT | `size=` | 400 – empty size |
+| ST1 | inStock | not set | V | – | 200, products regardless of stock |
+| ST2 | inStock | `true` | V | `inStock=true` | 200, only products with a variant in stock |
+| ST3 | inStock | `false` | V | `inStock=false` | 200, only sold-out products |
+| ST4 | inStock | not a boolean | IT | `inStock=yes` / `inStock=1` | 400 – invalid inStock value |
+| ST5 | inStock | empty value | IT | `inStock=` | 400 – empty inStock |
+| P1 | price | no limit set | V | – | 200, no price filter |
+| P2 | minPrice | only lower limit, in range | V | `minPrice=1000` | 200, products with price ≥ 1000 |
+| P3 | maxPrice | only upper limit, in range | V | `maxPrice=1000` | 200, products with price ≤ 1000 |
+| P4 | minPrice + maxPrice | both set, min < max | V | `minPrice=500&maxPrice=1500` | 200, products with 500 ≤ price ≤ 1500 |
+| P5 | minPrice + maxPrice | both set, min = max | V | `minPrice=1190&maxPrice=1190` | 200, products priced exactly 1190 |
+| P6 | minPrice / maxPrice | below 0 | IB | `minPrice=-1` / `maxPrice=-100` | 400 – price out of range |
+| P7 | minPrice / maxPrice | above 50 000 | IB | `minPrice=50001` / `maxPrice=250000` | 400 – price out of range |
+| P8 | minPrice + maxPrice | min > max | IB | `minPrice=2000&maxPrice=1000` | 400 – minPrice greater than maxPrice |
+| P9 | minPrice / maxPrice | not a number | IT | `minPrice=abc` / `maxPrice=12abc` | 400 – type mismatch |
+| P10 | minPrice / maxPrice | decimal number | IT | `maxPrice=99.5` | 400 – price must be a whole number |
+| P11 | minPrice / maxPrice | number larger than the integer type | IT | `maxPrice=99999999999999999999` | 400 – price out of range (not 500) |
+| P12 | minPrice / maxPrice | empty value | IT | `minPrice=` | 400 – empty price |
+ 
+### Size + stock on the same variant (ST-R2)
+Test products in `women-tshirts`: **Linen Tee** (M: stock 0, S: stock 6), **Graphic Tee** (M: stock 0, L: stock 0).
+ 
+| ID | Equivalence class | Type | Request | Test product | Expected result |
+|---|---|:---:|---|---|---|
+| SV1 | requested size in stock | V | `size=S&inStock=true` | Linen Tee | 200, product returned |
+| SV2 | requested size sold out, another size in stock | V | `size=M&inStock=true` | Linen Tee | 200, product **not** returned |
+| SV3 | requested size sold out, `inStock=false` | V | `size=M&inStock=false` | Linen Tee | 200, product returned |
+| SV4 | no size, some variants in stock | V | `inStock=true` / `inStock=false` | Linen Tee | returned / **not** returned |
+| SV5 | no size, all variants sold out | V | `inStock=true` / `inStock=false` | Graphic Tee | **not** returned / returned |
+ 
+### Boundary values
+**ON** – point on the boundary · **OFF** – nearest point on the other side of the boundary ·
+**IN** – nearest point inside the valid range.
+ 
+| Parameter | Rule | Boundary | ON | OFF | IN | Expected result |
+|---|---|---|---|---|---|---|
+| `minPrice`, `maxPrice` | P-R1 | lower, 0 | 0 | −1 | 1 | ON, IN → 200 · OFF → 400 – price out of range |
+| `minPrice`, `maxPrice` | P-R1 | upper, 50 000 | 50 000 | 50 001 | 49 999 | ON, IN → 200 · OFF → 400 – price out of range |
+| `minPrice` vs `maxPrice` (`maxPrice=1000`) | P-R2 | min ≤ max | `minPrice=1000` | `minPrice=1001` | `minPrice=999` | ON, IN → 200 · OFF → 400 – minPrice greater than maxPrice |
+| `size` (`women-trousers`) | S-R2 | lower, 24 | 24 | 23 | 25 | ON, IN → 200 · OFF → 400 – size not available for the category |
+| `size` (`women-trousers`) | S-R2 | upper, 40 | 40 | 41 | 39 | ON, IN → 200 · OFF → 400 – size not available for the category |
+| `size` (`men-sneakers`) | S-R2 | lower, 35 | 35 | 34 | 36 | ON, IN → 200 · OFF → 400 – size not available for the category |
+| `size` (`men-sneakers`) | S-R2 | upper, 47 | 47 | 48 | 46 | ON, IN → 200 · OFF → 400 – size not available for the category |
+ 
+### Filter boundaries
+| Boundary | Rule | Test product | ON | OFF | IN |
+|---|---|---|---|---|---|
+| price ≥ minPrice | P-R3 | Linen Tee, price 1190 | `minPrice=1190` → returned | `minPrice=1191` → not returned | `minPrice=1189` → returned |
+| price ≤ maxPrice | P-R3 | Linen Tee, price 1190 | `maxPrice=1190` → returned | `maxPrice=1189` → not returned | `maxPrice=1191` → returned |
+| variant stock ≥ 1 | ST-R1 | Longsleeve Tee (XL: 1, M: 2), Linen Tee (M: 0) | `size=XL&inStock=true` → Longsleeve Tee returned | `size=M&inStock=true` → Linen Tee not returned | `size=M&inStock=true` → Longsleeve Tee returned |
+ 
+### Values relevant to test (input for combinations)
+Only valid classes are used for combinations; invalid classes are tested separately, one at a time.
+Size sets are bound to categories as in the ACTS model: letter → `women-tshirts`, `men-jackets`, `women-skirts`;
+waist → `women-trousers`; shoeEU → `men-sneakers`.
+ 
+| API parameter | Abbreviation | Values relevant to test |
+|---|---|---|
+| `size` | `Size` | `-`, `letter` (`M`), `waist` (`32`), `shoeEU` (`42`) |
+| `inStock` | `InStock` | `-`, `true`, `false` |
+| `minPrice`, `maxPrice` | `Price` | `-`, `minOnly` (`minPrice=500`), `maxOnly` (`maxPrice=2000`), `range` (`500`–`2000`), `equal` (`1190`–`1190`) |
+ 
+`-` = parameter not set.
+ 
+
+## 3. Common filters, search and pagination
+
+### Equivalence class types by input type
+Categorization of parameters `q`, `brand`, `color`, `sort`, `page`, and `pageSize`.
 
 | Parameter | Input type | Boundary values |
 |---|---|---|
@@ -75,7 +194,7 @@ Categorization of parameters `q`, `brand`, `color`, `sort`, `page`, and `pageSiz
 | `page` | interval $\ge 0$ | -1, 0, 1 |
 | `pageSize` | interval [1, 50] | 0, 1, 2, 49, 50, 51 |
 
-### Rules (specification) for Common Filters
+### Rules (specification) 
 - **F-R1** The search query (`q`) must be between 2 and 50 characters long.
 - **F-R1a** Search query sanitization: Leading and trailing whitespaces are trimmed. Queries consisting entirely of whitespace are invalid (length evaluates to 0). Special characters and diacritics must be processed safely without throwing server errors.
 - **F-R2** Requested `brand` names must exist in the database.

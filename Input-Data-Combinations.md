@@ -59,9 +59,9 @@ Every valid triple of values of any three parameters appears in at least one tes
 | Exhaustive testing (without constraints) | 1 296 000 |
 
 Without combinatorial testing, all 1 296 000 combinations would have to be tested.
-The 3-way set reduces this to 210 test cases. Higher interaction strength provides more thorough defect detection at the cost of a larger test suite.
+The 3-way set reduces this to 201 test cases. Higher interaction strength provides more thorough defect detection at the cost of a larger test suite.
 
-Coverage grows progressively and reaches 100 % at test 210.
+Coverage grows progressively and reaches 100 % at test 201.
 
 ![3-way coverage graph](https://github.com/user-attachments/assets/6756d10a-c2fe-4368-aace-a89ea4ac5ed6)
 📄 [combinations-3way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/27-combinations-3-way-coverage-comparison/analysis/combinations/combinations-3way.csv)

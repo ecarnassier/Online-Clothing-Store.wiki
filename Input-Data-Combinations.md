@@ -45,6 +45,7 @@ The 2-way set covers only 88 of the 126 triples (70 %).
 Coverage grows quickly at first – about 50 % after 11 tests, 90 % after 28 tests – and reaches 100 % at test 53.
  
 ![Mixed-strength coverage graph](https://github.com/user-attachments/assets/24a3ac15-41b5-46db-99ac-98d333de33a4)
+ 📄 [combinations-mixed.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/dev/analysis/combinations/combinations-mixed.csv) · [model-mixed.txt](https://github.com/ecarnassier/Online-Clothing-Store/blob/dev/analysis/combinations/model-mixed.txt)
 
 ## 3-way uniform strength coverage
 

@@ -21,6 +21,31 @@ and reaches 100 % at test 38.
 
 📄 [combinations-2way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/25-combinations-2-way-coverage/analysis/combinations/model.txt) · [model.txt](https://github.com/ecarnassier/Online-Clothing-Store/blob/25-combinations-2-way-coverage/analysis/combinations/combinations-2way.csv)
 
+## Mixed strength coverage
+ 
+> **Author:** Oleksandr Sadovnik · **Tool:** ACTS 3.2 · **Algorithm:** IPOG (Strength: mixed)
+ 
+Every valid pair of values of any two parameters appears in at least one test case,
+and every valid triple of values of `Category`, `TypeFilter`, `Size` and `InStock` appears in at least one test case.
+ 
+| Metric | Value |
+|---|---|
+| Number of test cases | **53** |
+| Covered 2-way combinations (all parameters) | 749 (100 %) |
+| Covered 3-way combinations (`Category`, `TypeFilter`, `Size`, `InStock`) | 126 (100 %) |
+| Exhaustive testing (without constraints) | 1 296 000 |
+ 
+These four parameters get strength 3 because the specification links them: allowed attributes and sizes depend
+on the category (C-R2, S-R2), and size and stock must hold for the same variant (ST-R2).
+No rule links three of the other parameters, so pairwise coverage is enough for them.
+ 
+The mixed-strength set needs 53 test cases: 15 more than 2-way and 148 fewer than 3-way.
+The 2-way set covers only 88 of the 126 triples (70 %).
+ 
+Coverage grows quickly at first – about 50 % after 11 tests, 90 % after 28 tests – and reaches 100 % at test 53.
+ 
+![Mixed-strength coverage graph](https://github.com/user-attachments/assets/24a3ac15-41b5-46db-99ac-98d333de33a4)
+
 ## 3-way uniform strength coverage
 
 > **Author:** Kateryna Padusenko · **Tool:** ACTS 3.2 · **Algorithm:** IPOG (Strength: 3)

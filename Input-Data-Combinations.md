@@ -19,7 +19,7 @@ and reaches 100 % at test 38.
 
 ![2-way coverage graph](https://github.com/user-attachments/assets/ba14a029-7cd2-4040-8741-7f8e36255354)
 
-📄 [combinations-2way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/25-combinations-2-way-coverage/analysis/combinations/model.txt) · [model.txt](https://github.com/ecarnassier/Online-Clothing-Store/blob/25-combinations-2-way-coverage/analysis/combinations/combinations-2way.csv)
+📄 [combinations-2way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/dev/analysis/combinations/combinations-2way.csv) · [model.txt](https://github.com/ecarnassier/Online-Clothing-Store/blob/dev/analysis/combinations/model.txt)
 
 ## Mixed strength coverage
  

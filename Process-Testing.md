@@ -162,3 +162,103 @@ The length of the test set is: **26**
 The length of the test set is: **49**
 
 [Wishlist-Process-Testing-Graph-A]()  ·  [Wishlist-Process-Testing-Graph-B]()
+
+
+### Decision points for checkout
+ 
+| Decision point | Inputs | Outputs |
+|:---:|:---:|:---:|
+| start | – | 1 |
+| A | 1, 2 | 2, 3 |
+| B | 3 | 4, 5 |
+| C | 4, 5 | 6, 7 |
+| D | 6, 7 | 8, 9 |
+| end | 8, 9 | – |
+ 
+### TDL = 1
+ 
+| Border nodes | Inputs | Outputs | Combinations | Test cases |
+|:---:|:---:|:---:|---|---|
+| A | 1, 2 | 2, 3 | 1, 2 | 1-2-3-4-6-8 |
+| B | 3 | 4, 5 | 3 | 1-3-5-7-9 |
+| C | 4, 5 | 6, 7 | 4, 5 |  |
+| D | 6, 7 | 8, 9 | 6, 7 |  |
+| end | 8, 9 | – | 8, 9 |  |
+ 
+**The final test set for TDL = 1**
+ 
+| No. | Test cases |
+|:---:|---|
+| 1. | 1-2-3-4-6-8 |
+| 2. | 1-3-5-7-9 |
+ 
+The length of the test set is: **11**
+ 
+### TDL = 2
+ 
+| Border nodes | Inputs | Outputs | Combinations | Test cases |
+|:---:|:---:|:---:|---|---|
+| A | 1, 2 | 2, 3 | 1-2, 1-3, 2-2, 2-3 | 1-2-2-3-4-6-8 |
+| B | 3 | 4, 5 | 3-4, 3-5 | 1-3-5-6-9 |
+| C | 4, 5 | 6, 7 | 4-6, 4-7, 5-6, 5-7 | 1-3-4-7-8 |
+| D | 6, 7 | 8, 9 | 6-8, 6-9, 7-8, 7-9 | 1-3-5-7-9 |
+| end | 8, 9 | – | 8, 9 |  |
+ 
+**The final test set for TDL = 2**
+ 
+| No. | Test cases |
+|:---:|---|
+| 1. | 1-2-2-3-4-6-8 |
+| 2. | 1-3-5-6-9 |
+| 3. | 1-3-4-7-8 |
+| 4. | 1-3-5-7-9 |
+ 
+The length of the test set is: **22**
+ 
+### TDL = 3
+ 
+| Border nodes | Inputs | Outputs | Combinations | Test cases |
+|:---:|:---:|:---:|---|---|
+| A | 1, 2 | 2, 3 | 1-2-2, 1-2-3, 1-3-4, 1-3-5, 2-2-2, 2-2-3, 2-3-4, 2-3-5 | 1-2-2-2-3-4-6-8 |
+| B | 3 | 4, 5 | 3-4-6, 3-4-7, 3-5-6, 3-5-7 | 1-2-3-5-6-8 |
+| C | 4, 5 | 6, 7 | 4-6-8, 4-6-9, 4-7-8, 4-7-9, 5-6-8, 5-6-9, 5-7-8, 5-7-9 | 1-3-4-7-8 |
+| D | 6, 7 | 8, 9 | 6-8, 6-9, 7-8, 7-9 | 1-3-5-7-8 |
+| end | 8, 9 | – | 8, 9 | 1-3-4-6-9 |
+| | | | | 1-3-4-7-9 |
+| | | | | 1-3-5-6-9 |
+| | | | | 1-3-5-7-9 |
+ 
+**The final test set for TDL = 3**
+ 
+| No. | Test cases |
+|:---:|---|
+| 1. | 1-2-2-2-3-4-6-8 |
+| 2. | 1-2-3-5-6-8 |
+| 3. | 1-3-4-7-8 |
+| 4. | 1-3-5-7-8 |
+| 5. | 1-3-4-6-9 |
+| 6. | 1-3-4-7-9 |
+| 7. | 1-3-5-6-9 |
+| 8. | 1-3-5-7-9 |
+ 
+The length of the test set is: **44**
+ 
+### Test cases for checkout
+ 
+One test case per test path; a path used in several test sets has one test case.
+ 
+| ID | Test path | TDL | Test data | Steps | Expected result |
+|:---:|---|:---:|---|---|---|
+| TC1 | 1-2-3-4-6-8 | 1 | guest; customer without a saved address; Linen Tee (M: 0, S: 6) | select Linen Tee M → select Linen Tee S → add to cart, proceed to checkout → log in → fill in the address form → let the reservation expire → confirm the order | M is shown as sold out; after login the cart is kept; the order is **not** created, the customer sees "reservation expired", the reserved piece is returned to stock (S: 6) |
+| TC2 | 1-3-5-7-9 | 1, 2, 3 | logged-in customer with a saved address; Basic Tee (M: 5) | select Basic Tee M → add to cart, proceed to checkout → keep the saved address → confirm the order | the order is created; the cart is empty; stock of Basic Tee M is 4 |
+| TC3 | 1-2-2-3-4-6-8 | 2 | guest; customer without a saved address; Graphic Tee (M: 0, L: 0), Linen Tee (S: 6) | select Graphic Tee M → select Graphic Tee L → select Linen Tee S → add to cart, proceed to checkout → log in → fill in the address form → let the reservation expire → confirm the order | both Graphic Tee sizes are shown as sold out; the order is **not** created, the reserved piece is returned to stock |
+| TC4 | 1-3-5-6-9 | 2, 3 | logged-in customer without a saved address; Basic Tee (M: 5) | select Basic Tee M → add to cart, proceed to checkout → fill in the address form → confirm the order | no login step is shown; the order is created with the new address; stock of Basic Tee M is 4 |
+| TC5 | 1-3-4-7-8 | 2, 3 | guest; customer with a saved address; Basic Tee (M: 5) | select Basic Tee M → add to cart, proceed to checkout → log in → keep the saved address → let the reservation expire → confirm the order | the saved address is pre-filled; the order is **not** created, the reserved piece is returned to stock (M: 5) |
+| TC6 | 1-2-2-2-3-4-6-8 | 3 | guest; customer without a saved address; Graphic Tee (M: 0, L: 0), Linen Tee (M: 0, S: 6) | select Graphic Tee M → select Graphic Tee L → select Linen Tee M → select Linen Tee S → add to cart, proceed to checkout → log in → fill in the address form → let the reservation expire → confirm the order | all three sizes are shown as sold out; the order is **not** created, the reserved piece is returned to stock |
+| TC7 | 1-2-3-5-6-8 | 3 | logged-in customer without a saved address; Linen Tee (M: 0, S: 6) | select Linen Tee M → select Linen Tee S → add to cart, proceed to checkout → fill in the address form → let the reservation expire → confirm the order | M is shown as sold out; no login step is shown; the order is **not** created, the reserved piece is returned to stock (S: 6) |
+| TC8 | 1-3-5-7-8 | 3 | logged-in customer with a saved address; Basic Tee (M: 5) | select Basic Tee M → add to cart, proceed to checkout → keep the saved address → let the reservation expire → confirm the order | the order is **not** created, the reserved piece is returned to stock (M: 5) |
+| TC9 | 1-3-4-6-9 | 3 | guest; customer without a saved address; Basic Tee (M: 5) | select Basic Tee M → add to cart, proceed to checkout → log in → fill in the address form → confirm the order | the order is created with the new address; the address is saved to the account; stock of Basic Tee M is 4 |
+| TC10 | 1-3-4-7-9 | 3 | guest; customer with a saved address; Basic Tee (M: 5) | select Basic Tee M → add to cart, proceed to checkout → log in → keep the saved address → confirm the order | the order is created with the saved address; stock of Basic Tee M is 4 |
+ 
+[Checkout-Process-Testing-Graph-A](https://github.com/user-attachments/assets/f5f5634a-4537-4e48-a091-1b13ed2c08cc)  ·  [Checkout-Process-Testing-Graph-B](https://github.com/user-attachments/assets/2a054370-c016-4382-80d8-ac459b8c77fe)
+ 

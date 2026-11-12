@@ -161,6 +161,24 @@ The length of the test set is: **26**
 
 The length of the test set is: **49**
 
+### Test cases for wishlist
+
+One test case per test path; a path used in several test sets has one test case.
+
+| ID | Test path | TDL | Test data | Steps | Expected result |
+|:---:|---|:---:|---|---|---|
+| TC1 | 1-2-4-6-5-8-9 | 1 | wishlist contains Basic Tee and Graphic Tee; Graphic Tee (S: 0, M: 5) | add Basic Tee to wishlist → view wishlist → click remove on Basic Tee → on Graphic Tee select size S → select size M → move to cart | "Already in wishlist" warning is shown; Basic Tee is removed but wishlist is not empty; size S shows "Out of stock" warning; size M is added to cart successfully |
+| TC2 | 1-3-4-7 | 1, 3 | empty wishlist; Basic Tee | add Basic Tee to wishlist → view wishlist → click remove on Basic Tee | item is added successfully; removing it empties the wishlist; "Wishlist is empty" state is displayed, ending the flow |
+| TC3 | 1-2-4-7 | 2, 3 | wishlist contains Basic Tee; Basic Tee | add Basic Tee to wishlist → view wishlist → click remove on Basic Tee | "Already in wishlist" warning is shown; removing it empties the wishlist; "Wishlist is empty" state is displayed |
+| TC4 | 1-2-5-8-8-9 | 2 | wishlist contains Linen Tee; Linen Tee (S: 0, M: 0, L: 5) | add Linen Tee to wishlist → view wishlist → select size S → select size M → select size L → move to cart | "Already in wishlist" warning is shown; sizes S and M both show "Out of stock" warnings; size L is successfully added to cart |
+| TC5 | 1-3-5-9 | 2, 3 | empty wishlist; Linen Tee (M: 5) | add Linen Tee to wishlist → view wishlist → select size M → move to cart | item is added successfully; size M is in stock; item is moved to cart |
+| TC6 | 1-3-4-6-4-7 | 2, 3 | wishlist contains Graphic Tee; Basic Tee | add Basic Tee to wishlist → view wishlist → click remove on Graphic Tee → click remove on Basic Tee | Basic Tee is added; removing Graphic Tee leaves wishlist not empty; removing Basic Tee empties the wishlist; "Wishlist is empty" state is displayed |
+| TC7 | 1-3-4-6-5-9 | 2, 3 | wishlist contains Graphic Tee; Basic Tee (M: 5) | add Basic Tee to wishlist → view wishlist → click remove on Graphic Tee → on Basic Tee select size M → move to cart | Basic Tee is added; removing Graphic Tee leaves wishlist not empty; size M of Basic Tee is successfully moved to cart |
+| TC8 | 1-2-4-6-4-6-5-8-8-8-9 | 3 | wishlist contains Basic Tee, Graphic Tee, Linen Tee; Basic Tee (XS: 0, S: 0, M: 0, L: 5) | add Basic Tee to wishlist → view wishlist → remove Graphic Tee → remove Linen Tee → on Basic Tee select XS → select S → select M → select L → move to cart | "Already in wishlist" warning is shown; wishlist remains not empty after the first two removals; sizes XS, S, and M show "Out of stock"; size L is moved to cart |
+| TC9 | 1-2-5-8-9 | 3 | wishlist contains Basic Tee; Basic Tee (S: 0, M: 5) | add Basic Tee to wishlist → view wishlist → select size S → select size M → move to cart | "Already in wishlist" warning is shown; size S shows "Out of stock" warning; size M is moved to cart |
+| TC10 | 1-2-5-9 | 3 | wishlist contains Basic Tee; Basic Tee (M: 5) | add Basic Tee to wishlist → view wishlist → select size M → move to cart | "Already in wishlist" warning is shown; size M is moved to cart |
+| TC11 | 1-3-5-8-9 | 3 | empty wishlist; Basic Tee (S: 0, M: 5) | add Basic Tee to wishlist → view wishlist → select size S → select size M → move to cart | item is added successfully; size S shows "Out of stock" warning; size M is moved to cart |
+
 [Wishlist-Process-Testing-Graph-A]()  ·  [Wishlist-Process-Testing-Graph-B]()
 
 

@@ -195,13 +195,13 @@ Categorization of parameters `q`, `brand`, `color`, `sort`, `page`, and `pageSiz
 | `pageSize` | interval [1, 50] | 0, 1, 2, 49, 50, 51 |
 
 ### Rules (specification) 
+- **Q-R1** Search query sanitization: Leading and trailing whitespaces are trimmed. Queries consisting entirely of whitespace are invalid (length evaluates to 0). Special characters and diacritics must be processed safely without throwing server errors.
 - **F-R1** The search query (`q`) must be between 2 and 50 characters long.
-- **F-R1a** Search query sanitization: Leading and trailing whitespaces are trimmed. Queries consisting entirely of whitespace are invalid (length evaluates to 0). Special characters and diacritics must be processed safely without throwing server errors.
 - **F-R2** Requested `brand` names must exist in the database.
 - **F-R3** A maximum of 5 `color` values can be selected simultaneously.
 - **F-R4** Selected `color` values must belong to the predefined palette and must not contain duplicates.
 - **F-R5** The `sort` parameter must be one of the explicitly allowed sorting options.
-- **F-R6** Pagination rules: `page` must be $\ge 0$, and `size` must be strictly in the range [1, 50].
+- **F-R6** Pagination rules: `page` must be $\ge 0$, and `pageSize` must be strictly in the range [1, 50].
 
 ### Equivalence classes
 Validity types: **V** – valid EC · **IB** – invalid EC from business view · **IT** – invalid EC from technical view.
@@ -214,13 +214,13 @@ Validity types: **V** – valid EC · **IB** – invalid EC from business view �
 | Q4 | `q` | whitespace only | IT | `q=%20%20` | 400 – invalid query format |
 | B1 | `brand` | existing brand | V | `brand=Nordwear` | 200, filtered by brand |
 | B2 | `brand` | several existing brands | V | `brand=Nordwear,Adidas` | 200, products from specified brands |
-| B3 | `brand` | non-existent brand | IB | `brand=UnknownBrand` | 400 / 404 – brand not found |
+| B3 | `brand` | non-existent brand | IB | `brand=UnknownBrand` | 400 – brand not found |
 | COL1 | `color` | 1 to 5 allowed colors | V | `color=black,red` | 200, filtered by variant colors |
 | COL2 | `color` | > 5 colors | IB | `color=red,blue,green,black,white,yellow` | 400 – too many colors |
 | COL3 | `color` | duplicate colors | IB | `color=red,red` | 400 – duplicate values |
 | COL4 | `color` | unknown color | IT | `color=ultraviolet` | 400 – invalid color value |
-| SRT1 | `sort` | allowed value | V | `sort=price_asc` | 200, sorted products |
-| SRT2 | `sort` | equal prices stability check | V | `sort=price_desc` (db has equal prices) | 200, stable sorting order |
+| SRT1 | `sort` | allowed value | V | `sort=priceAsc` | 200, sorted products |
+| SRT2 | `sort` | equal prices stability check | V | `sort=priceDesc` (db has equal prices) | 200, stable sorting order |
 | SRT3 | `sort` | unknown value | IT | `sort=popularity` | 400 – unknown sort attribute |
 | PAG1 | `page` | $\ge 0$ | V | `page=0` | 200, paginated results |
 | PAG2 | `page` | < 0 | IB | `page=-1` | 400 – invalid page number |
@@ -229,16 +229,27 @@ Validity types: **V** – valid EC · **IB** – invalid EC from business view �
 | PAG5 | `pageSize` | 0 or > 50 | IB | `pageSize=0` / `pageSize=100` | 400 – size out of bounds |
 | PAG6 | `pageSize` | not a number | IT | `pageSize=large` | 400 – type mismatch |
 
+### Boundary values
+**ON** – point on the boundary · **OFF** – nearest point on the other side of the boundary · **IN** – nearest point inside the valid range.
+
+| Parameter | Rule | Boundary | ON | OFF | IN | Expected result |
+|---|---|---|---|---|---|---|
+| `q` (length) | F-R1 | lower, 2 | 2 | 1 | 3 | ON, IN → 200 · OFF → 400 – invalid query length |
+| `q` (length) | F-R1 | upper, 50 | 50 | 51 | 49 | ON, IN → 200 · OFF → 400 – invalid query length |
+| `color` (count) | F-R3 | upper, 5 | 5 | 6 | 4 | ON, IN → 200 · OFF → 400 – too many colors |
+| `page` | F-R6 | lower, 0 | 0 | -1 | 1 | ON, IN → 200 · OFF → 400 – invalid page number |
+| `pageSize` | F-R6 | lower, 1 | 1 | 0 | 2 | ON, IN → 200 · OFF → 400 – size out of bounds |
+| `pageSize` | F-R6 | upper, 50 | 50 | 51 | 49 | ON, IN → 200 · OFF → 400 – size out of bounds |
+
 ### Values relevant to test (input for combinations)
 Only valid classes are used for combinations; invalid classes are tested separately, one at a time.
 
 | API parameter | Abbreviation | Values relevant to test |
 |---|---|---|
-| `q` | `Search` | `-`, `basic`, `t-shirt!` |
-| `brand` | `Brand` | `-`, `Nordwear`, `Nordwear,Adidas` |
-| `color` | `Color` | `-`, `black`, `black,red` |
-| `sort` | `Sort` | `-`, `price_asc` |
-| `page` | `Page` | `0`, `1` |
-| `pageSize` | `PageSize` | `20`, `50` |
+| `q` | `Q` | `-`, `minLength` (`ab`), `regular` (`basic`), `maxLength` (50 chars) |
+| `brand` | `Brand` | `-`, `one` (`Nordwear`), `several` (`Nordwear,Adidas`) |
+| `color` | `Color` | `-`, `one` (`black`), `several` (`black,red`) |
+| `sort` | `Sort` | `-`, `priceAsc`, `priceDesc`, `newest`, `popular` |
+| `pageSize` | `PageSize` | `-`, `min` (`1`), `regular` (`20`), `max` (`50`) |
 
 `-` = parameter not set.

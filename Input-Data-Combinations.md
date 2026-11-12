@@ -65,3 +65,18 @@ Coverage grows progressively and reaches 100 % at test 210.
 
 ![3-way coverage graph](https://github.com/user-attachments/assets/6756d10a-c2fe-4368-aace-a89ea4ac5ed6)
 📄 [combinations-3way.csv](https://github.com/ecarnassier/Online-Clothing-Store/blob/27-combinations-3-way-coverage-comparison/analysis/combinations/combinations-3way.csv)
+
+## Comparison
+ 
+| Coverage | Strength | Test cases | Covered combinations | All valid triples covered | Triples of `Category`, `TypeFilter`, `Size`, `InStock` covered | Share of exhaustive testing |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| 2-way | 2 for all parameters | 38 | 749 | 3 678 of 7 553 (49 %) | 88 of 126 (70 %) | 0.003 % |
+| Mixed strength | 2 for all, 3 for `Category`, `TypeFilter`, `Size`, `InStock` | 53 | 875 (749 + 126) | 4 462 of 7 553 (59 %) | 126 of 126 (100 %) | 0.004 % |
+| 3-way | 3 for all parameters | 201 | 7 553 | 7 553 of 7 553 (100 %) | 126 of 126 (100 %) | 0.016 % |
+| Exhaustive (without constraints)| – | 1 296 000 | – | – | – | 100 % |
+ 
+3-way coverage needs 5.3× more test cases than 2-way (201 vs 38).
+Mixed strength needs 53 test cases, 3.8× fewer than 3-way. It covers all triples of the four parameters
+linked by the specification (category-dependent attributes and sizes, size and stock on the same variant),
+which the 2-way set covers only to 70 %, and keeps the remaining parameters pairwise.
+ 

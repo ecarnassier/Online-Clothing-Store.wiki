@@ -89,6 +89,6 @@ for the product search, cart, wishlist and orders.
 
 | Member | Role |
 |---|---|
-| Ester Carnassier | … |
+| Estеr Cаrnаssiеr | … |
 | Kateryna Padusenko | … |
 | Oleksandr Sadovnik | … |

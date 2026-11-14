@@ -28,7 +28,7 @@ The processes for process testing cover the account, wishlist and checkout parts
 
 Each area is split into three parts so that every team member contributes to every area.
 
-| Area | Ester Carnassier | Oleksandr Sadovnik | Kateryna Padusenko |
+| Area | Estеr Cаrnаssiеr | Oleksandr Sadovnik | Kateryna Padusenko |
 |---|---|---|---|
 | Boundary values & equivalence classes | category & attributes | sizes, stock & price | name search, brand, color, sort & pagination |
 | Input data combinations | 2-way | mixed strength | 3-way & comparison |

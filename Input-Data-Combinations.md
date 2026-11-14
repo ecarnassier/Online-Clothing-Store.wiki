@@ -1,6 +1,6 @@
 ## 2-way uniform strength coverage
 
-> **Author:** Ester Carnassier · **Tool:** ACTS 3.2 · **Algorithm:** IPOG
+> **Author:** Estеr Cаrnаssiеr · **Tool:** ACTS 3.2 · **Algorithm:** IPOG
 
 Every valid pair of values of any two parameters appears in at least one test case.
 
